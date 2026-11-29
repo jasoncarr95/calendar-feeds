@@ -39,6 +39,22 @@
       "venue": "State Farm Stadium",
       "city": "Glendale, Arizona",
       "source": "wikipedia"
+    },
+    {
+      "id": "2027-02-27-elimination-chamber",
+      "name": "WWE Elimination Chamber",
+      "date": "2027-02-27",
+      "venue": "Prudential Center",
+      "city": "Newark, New Jersey",
+      "source": "wikipedia"
+    },
+    {
+      "id": "2027-06-12-tba",
+      "name": "WWE TBA",
+      "date": "2027-06-12",
+      "venue": "Estadio Banorte",
+      "city": "Coyoacán, Mexico City, Mexico",
+      "source": "wikipedia"
     }
   ]
 }
