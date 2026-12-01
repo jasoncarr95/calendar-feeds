@@ -43,7 +43,7 @@ jobs:
       cancel-in-progress: false
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy_retry_1.outputs.page_url || steps.deploy_retry_2.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -79,8 +79,29 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
-      - id: deploy
+      # The artifact list can lag the upload (up to about 46 s reported), and the deploy then fails with
+      # 'No artifacts named "github-pages"' (actions/deploy-pages#451). Retry the deploy only: the same
+      # job cannot upload a second artifact with that name. Drop the retries once deploy-pages can deploy
+      # by artifact id (its #338); its PR 455 waits only 15 s in total.
+      - name: Deploy
+        id: deploy
+        continue-on-error: true
         uses: actions/deploy-pages@v5
+      - name: Wait before deploy retry 1
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 15
+      - name: Deploy (retry 1)
+        id: deploy_retry_1
+        if: steps.deploy.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - name: Wait before deploy retry 2
+        if: steps.deploy_retry_1.outcome == 'failure'
+        run: sleep 60
+      - name: Deploy (retry 2)
+        id: deploy_retry_2
+        if: steps.deploy_retry_1.outcome == 'failure'
+        uses: actions/deploy-pages@v5 # no continue-on-error: the last failure fails the run
       - name: Fail the run if the sync failed
         if: steps.sync.outcome == 'failure'
         run: |
