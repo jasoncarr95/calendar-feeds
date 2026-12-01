@@ -93,6 +93,6 @@ GitHub emails about a failed run. Either way **the last good calendars stay publ
 
 - A WWE sync failure (Wikipedia could not be fetched or parsed, fewer than 3 events parsed, an override stopped matching) writes nothing. The run still deploys the last good calendars, and the landing page shows "Last check failed" beside the WWE feed until a run succeeds.
 - An invalid data file or a failing test stops the run before it publishes, so the live site stays exactly as it was until the file is fixed.
-- A failed Pages deploy is retried twice in the same run, 15 and then 60 seconds later. If all three fail, start a fresh run (Actions → Update calendars → Run workflow); "Re-run failed jobs" uploads a second artifact to the same run and fails again.
+- A failed Pages deploy is retried twice in the same run, 15 and then 60 seconds later. If all three fail, start a fresh run (Actions → Update calendars → Run workflow); "Re-run failed jobs" uploads a second artifact to the same run and normally fails again.
 
 To test the failure email: Actions → Update calendars → Run workflow, tick "Fail the WWE sync on purpose", run. Then run it once more without the tick to clear the failed state.

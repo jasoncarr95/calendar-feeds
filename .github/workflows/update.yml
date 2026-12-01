@@ -79,10 +79,10 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
-      # The artifact list can lag the upload by up to a minute, and the deploy then fails with
-      # 'No artifacts named "github-pages"' (actions/deploy-pages#451). Retry the deploy only: a second
-      # upload in the same run fails with "Multiple artifacts". Drop the retries once deploy-pages
-      # waits by itself (its PR 455).
+      # The artifact list can lag the upload (up to about 46 s reported), and the deploy then fails with
+      # 'No artifacts named "github-pages"' (actions/deploy-pages#451). Retry the deploy only: the same
+      # job cannot upload a second artifact with that name. Drop the retries once deploy-pages can deploy
+      # by artifact id (its #338); its PR 455 waits only 15 s in total.
       - name: Deploy
         id: deploy
         continue-on-error: true
