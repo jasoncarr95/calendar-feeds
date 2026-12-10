@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { parse } from "node-html-parser";
-import { parseWikiDate, parseWikipediaHtml, tableToRows } from "./wikipedia";
+import { PLACEHOLDER_NAME, PLACEHOLDER_TITLE, parseWikiDate, parseWikipediaHtml, tableToRows } from "./wikipedia";
 import { WIKI_FIXTURE } from "./fixture";
 
 describe("parseWikiDate", () => {
@@ -59,6 +59,8 @@ describe("parseWikipediaHtml", () => {
       "WWE Survivor Series: WarGames",
       "WWE Wrestlepalooza",
       "WWE Some Multi-Day Show",
+      PLACEHOLDER_TITLE,
+      PLACEHOLDER_TITLE,
     ]);
   });
 
@@ -102,8 +104,37 @@ describe("parseWikipediaHtml", () => {
     expect(havoc).toBeUndefined(); // still dropped by row colour
   });
 
+  test("an unnamed show is kept under a readable title, with the id it was first published under", () => {
+    const june = events.find((e) => e.date === "2027-06-12");
+    expect(june).toMatchObject({
+      id: "2027-06-12-tba",
+      name: "WWE PLE (name TBA)",
+      venue: "Estadio Banorte",
+      city: "Coyoacán, Mexico City, Mexico",
+    });
+    expect(june!.notes).toContain("not yet named");
+    expect(events.some((e) => e.name === "WWE TBA")).toBe(false);
+  });
+
+  test("two unnamed shows in one year are separate events, not nights of one show", () => {
+    const tba = events.filter((e) => e.name.startsWith(PLACEHOLDER_TITLE));
+    expect(tba.map((e) => [e.id, e.name])).toEqual([
+      ["2027-06-12-tba", PLACEHOLDER_TITLE],
+      ["2027-07-03-tba", PLACEHOLDER_TITLE],
+    ]);
+  });
+
+  test("placeholder names Wikipedia might use", () => {
+    for (const n of ["TBA", "TBD", "tba", "To be announced", "To be determined", "Unnamed event"]) {
+      expect(PLACEHOLDER_NAME.test(n)).toBe(true);
+    }
+    for (const n of ["WrestleMania 43", "Backlash", "TBA Showdown"]) {
+      expect(PLACEHOLDER_NAME.test(n)).toBe(false);
+    }
+  });
+
   test("respects `since`", () => {
     const upcoming = parseWikipediaHtml(WIKI_FIXTURE, { since: "2026-10-01" });
-    expect(upcoming.map((e) => e.date)).toEqual(["2026-10-10", "2026-11-07", "2026-11-28", "2026-12-12", "2027-01-30"]);
+    expect(upcoming.map((e) => e.date)).toEqual(["2026-10-10", "2026-11-07", "2026-11-28", "2026-12-12", "2027-01-30", "2027-06-12", "2027-07-03"]);
   });
 });

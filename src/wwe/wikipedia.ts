@@ -13,6 +13,14 @@ export const WIKI_API =
  */
 export const EXCLUDE = /\b(NXT|Worlds Collide|Ola de Calor|Speed|Evolve|Tribute to the Troops)\b/i;
 
+/**
+ * An Event cell Wikipedia fills in before WWE names the show: the date and venue are booked, the
+ * name is not. Such a row stays in the feed under PLACEHOLDER_TITLE rather than as "WWE TBA".
+ */
+export const PLACEHOLDER_NAME = /^(tba|tbd|to be (announced|determined|confirmed)|unnamed|untitled)( event)?$/i;
+export const PLACEHOLDER_TITLE = "WWE PLE (name TBA)";
+const PLACEHOLDER_NOTE = "WWE has booked this date but not yet named the show.";
+
 /** Wikipedia tints NXT-branded rows with this background (see the legend table above each year). */
 export const NXT_BG = /#ffff80/i;
 
@@ -214,7 +222,10 @@ function brandPrefix(name: string): string {
 export function finalize(raws: Raw[]): PleEvent[] {
   const groups = new Map<string, Raw[]>();
   for (const r of raws) {
-    const k = `${r._year}:${slugify(r.name)}`;
+    // Unnamed shows all share the name "TBA", so only rows at one venue are nights of one show.
+    const k = PLACEHOLDER_NAME.test(r.name)
+      ? `${r._year}:${slugify(r.name)}:${r.venue ?? r.date}:${r.city ?? ""}`
+      : `${r._year}:${slugify(r.name)}`;
     groups.set(k, [...(groups.get(k) ?? []), r]);
   }
 
@@ -232,12 +243,16 @@ export function finalize(raws: Raw[]): PleEvent[] {
       const first = run[0];
       const last = run.at(-1)!;
       const end = last.endDate ?? last.date;
-      const name = runs.length > 1 ? `${first.name} (Night ${i + 1})` : first.name;
+      const night = runs.length > 1 ? ` (Night ${i + 1})` : "";
+      const name = first.name + night;
+      const placeholder = PLACEHOLDER_NAME.test(first.name);
       out.push({
         ...first,
         _year: undefined,
-        name: brandPrefix(name) + name,
+        name: placeholder ? PLACEHOLDER_TITLE + night : brandPrefix(name) + name,
+        // the id keeps the raw name, so "2027-06-12-tba" stays the same event once published
         id: `${first.date}-${slugify(name)}`,
+        ...(placeholder && !first.notes ? { notes: PLACEHOLDER_NOTE } : {}),
         ...(end !== first.date ? { endDate: end } : {}),
       } as PleEvent);
     });

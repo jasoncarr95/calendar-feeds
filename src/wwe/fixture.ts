@@ -54,6 +54,8 @@ export const WIKI_FIXTURE = `
 <tr><td>February</td><td>Royal Rumble<sup class="reference">[35]</sup></td><td>State Farm Stadium</td><td>Glendale, Arizona</td><td></td></tr>
 <tr style="background: #FFFF80"><td>April</td><td>Stand &amp; Deliver<sup class="reference">[36]</sup></td><td>Infosys Theater</td><td>New York City, New York</td><td></td></tr>
 <tr><td>April</td><td>WrestleMania 43</td><td>TBA</td><td>Riyadh, Saudi Arabia</td><td>Will air as a two-part event</td></tr>
+<tr><td>June 12</td><td>TBA<sup class="reference">[37]</sup></td><td>Estadio Banorte</td><td>Coyoacán, Mexico City, Mexico</td><td></td></tr>
+<tr><td>July 3</td><td>TBA</td><td>Test Dome</td><td>Testville, Testland</td><td></td></tr>
 <tr><td>January 30 – February 1</td><td>Some Multi-Day Show</td><td>Test Arena</td><td>Testville, Testland</td><td></td></tr>
 </tbody></table>
 `;
