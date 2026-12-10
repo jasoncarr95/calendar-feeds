@@ -62,7 +62,7 @@ A mistake the check knows (a start time with no timezone, an alert on an all-day
 
 ## Add a chess tournament
 
-A tournament is one file, `data/chess/tournaments/<id>.json`, and shows as one all-day entry across its dates. The monthly suggestion run writes these (championship-cycle events straight to `main`, everything else as a pull request: merging is the yes); one can also be added by hand.
+A tournament is one file, `data/chess/tournaments/<id>.json`, and shows as one all-day entry across its dates. The monthly suggestion run writes these (championship-cycle events straight to `main`, everything else as a pull request from a `chess/<id>` branch: merging is the yes, closing is a no it never asks again); one can also be added by hand. The run is a scheduled Claude task on the owner's Mac that follows `scripts/chess-suggest/task.md` and changes the repo only through `bun run propose-chess` (its header lists the commands).
 
 ```json
 {

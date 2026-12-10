@@ -6,6 +6,7 @@
   "scripts": {
     "sync": "bun run src/wwe/cli.ts",
     "check-chess": "bun run src/chess/check.ts",
+    "propose-chess": "bun run src/chess/propose.ts",
     "build": "bun run src/build.ts",
     "test": "bun test",
     "check": "bun test && bunx tsc --noEmit"
