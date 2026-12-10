@@ -34,9 +34,16 @@ export interface SyncResult {
   additions: number;
   /** Whether events.json was (or, in a dry run, would be) rewritten */
   changed: boolean;
+  /**
+   * Whether the schedule itself changed: a show was added, moved, renamed or edited. False when the
+   * only difference is past shows leaving the look-back window, which `changed` still counts.
+   */
+  scheduleChanged: boolean;
 }
 
 const key = (e: { date: string; name: string }) => `${e.date}:${slugify(e.name.replace(/^(wwe|aaa)\s+/i, ""))}`;
+
+const serialize = (events: PleEvent[]) => JSON.stringify({ events } satisfies EventsFile, null, 2) + "\n";
 
 const byDateThenName = (a: PleEvent, b: PleEvent) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name);
 
@@ -114,10 +121,14 @@ export async function syncWwe(opts: SyncOptions = {}): Promise<SyncResult> {
   const events = mergeManual(synced, manual, since);
   validateEvents(events);
 
-  const file: EventsFile = { events };
-  const text = JSON.stringify(file, null, 2) + "\n";
+  const text = serialize(events);
   const current = (await Bun.file(eventsPath).exists()) ? await Bun.file(eventsPath).text() : null;
   const changed = text !== current;
+  // The old file minus the shows that have since aged out: if that is all that differs, nothing was rescheduled.
+  const scheduleChanged =
+    changed &&
+    (current === null ||
+      serialize((JSON.parse(current) as EventsFile).events.filter((e) => (e.endDate ?? e.date) >= since)) !== text);
 
   if (!opts.dryRun) {
     if (changed) await Bun.write(eventsPath, text);
@@ -130,5 +141,6 @@ export async function syncWwe(opts: SyncOptions = {}): Promise<SyncResult> {
     overrides: manual.overrides?.length ?? 0,
     additions: manual.additions?.length ?? 0,
     changed,
+    scheduleChanged,
   };
 }

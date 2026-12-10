@@ -9,7 +9,8 @@ export interface FeedStatus {
   /** ISO time the feed's source was last checked */
   checkedAt: string;
   checkFailed: boolean;
-  hasAlerts: boolean;
+  /** The distinct alert lead times, in minutes, across the feed's events; empty when none has an alert */
+  alertMinutes: number[];
 }
 
 /** The public address of the site. Subscribers hold these addresses, so it never changes. */
@@ -30,12 +31,20 @@ function readableUtc(iso: string): string {
 
 const time = (iso: string) => `<time datetime="${esc(iso)}">${readableUtc(iso)}</time>`;
 
+/** "15 minutes before each game", from the lead times the events carry */
+function alertWhen(minutes: number[]): string {
+  if (minutes.length !== 1) return "before each game";
+  const [n] = minutes;
+  if (n === 0) return "when each game starts";
+  return `${n} ${n === 1 ? "minute" : "minutes"} before each game`;
+}
+
 function renderFeed(f: FeedStatus): string {
   const path = `${SITE_HOST}/calendars/${f.file}`;
   const failed = f.checkFailed ? ` <strong class="failed">Last check failed</strong>` : "";
-  const alerts = f.hasAlerts
+  const alerts = f.alertMinutes.length
     ? `
-      <p class="note">This calendar alerts you 15 minutes before each game. When you subscribe, choose <b>iCloud</b> as the location so your iPhone gets it too, and leave <b>Remove Alerts</b> unticked.</p>`
+      <p class="note">This calendar alerts you ${alertWhen(f.alertMinutes)}. When you subscribe, choose <b>iCloud</b> as the location so your iPhone gets it too, and leave <b>Remove Alerts</b> unticked.</p>`
     : "";
   return `    <section class="feed" id="${esc(f.slug)}">
       <h2>${esc(f.title)}</h2>

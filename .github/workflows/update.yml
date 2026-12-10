@@ -19,12 +19,18 @@ on:
 permissions:
   contents: read
 
+env:
+  # Pinned so a new Bun release cannot change a build or a test run without a commit here.
+  BUN_VERSION: "1.4.5"
+
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
       - run: bun install --frozen-lockfile
       - run: bun run check
       - run: bun run build
@@ -50,6 +56,8 @@ jobs:
           fetch-depth: 0 # the build reads each data file's last commit date
           ref: main # the branch tip, not the commit this run was queued for, so reruns and queued runs can push
       - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
       - run: bun install --frozen-lockfile
       - name: Sync WWE from Wikipedia
         id: sync
@@ -59,17 +67,20 @@ jobs:
           FORCE_SYNC_FAILURE: ${{ inputs.force_sync_failure }}
         run: bun run sync
       # The daily "checked" commit keeps GitHub from switching the schedule off after 60 quiet days.
-      # Schedule changes stay readable with: git log -- data/wwe/events.json
+      # Schedule changes stay readable with: git log --grep "schedule changed"
+      # (git log -- data/wwe/events.json also lists the days past shows aged out of the feed)
       - name: Commit data
         if: steps.sync.outcome == 'success'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/wwe
-          if git diff --cached --quiet -- data/wwe/events.json; then
+          if [ "${{ steps.sync.outputs.schedule_changed }}" = "true" ]; then
+            git commit -m "feat(wwe): schedule changed $(date -u +%F)"
+          elif git diff --cached --quiet -- data/wwe/events.json; then
             git commit -m "chore(wwe): checked $(date -u +%F), no changes"
           else
-            git commit -m "feat(wwe): schedule changed $(date -u +%F)"
+            git commit -m "chore(wwe): checked $(date -u +%F), past shows aged out"
           fi
           git pull --rebase --quiet origin main
           git push origin HEAD:main
