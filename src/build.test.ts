@@ -62,6 +62,13 @@ test("a failed sync is shown on the WWE feed only", async () => {
   expect(html.match(/Last check failed/g)?.length).toBe(1);
 });
 
+test("a failed chess check is shown on the chess feed only", async () => {
+  const feeds = await buildSite({ outDir, now, changedAt, chessFailed: true });
+  expect(feeds.map((f) => f.checkFailed)).toEqual([false, true]);
+  const html = await Bun.file(`${outDir}/index.html`).text();
+  expect(html.match(/Last check failed/g)?.length).toBe(1);
+});
+
 test("a real sync's output is what the build reads", async () => {
   const dataDir = await mkdtemp(join(tmpdir(), "calendar-feeds-data-"));
   await cp(DEFAULT_DATA_DIR, dataDir, { recursive: true });

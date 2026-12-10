@@ -1,11 +1,13 @@
 name: Update calendars
 
-# Daily: sync the WWE schedule from Wikipedia, commit the data, build the site and deploy it to Pages.
-# A failed sync still deploys the last good calendars, then fails the run so GitHub emails about it.
+# Daily: sync the WWE schedule from Wikipedia. Every six hours: check chess game times on Lichess.
+# Commit the data, build the site and deploy it to Pages. A failed sync or chess check still deploys the
+# last good calendars, then fails the run so GitHub emails about it. Each feed's failure is its own.
 
 on:
   schedule:
-    - cron: "17 9 * * *"
+    - cron: "17 9 * * *" # daily: WWE sync and chess check
+    - cron: "47 3,15,21 * * *" # chess check only: Lichess can publish rounds a day before a start
   push:
     branches: [main]
   pull_request:
@@ -53,28 +55,45 @@ jobs:
       - run: bun install --frozen-lockfile
       - name: Sync WWE from Wikipedia
         id: sync
+        if: github.event.schedule != '47 3,15,21 * * *'
         continue-on-error: true
         timeout-minutes: 5 # a hung fetch counts as a failed sync, not a stuck run
         env:
           FORCE_SYNC_FAILURE: ${{ inputs.force_sync_failure }}
         run: bun run sync
+      - name: Check chess times on Lichess
+        id: chess
+        continue-on-error: true
+        timeout-minutes: 10
+        run: bun run check-chess
       # The daily "checked" commit keeps GitHub from switching the schedule off after 60 quiet days.
-      # Schedule changes stay readable with: git log -- data/wwe/events.json
+      # Schedule changes stay readable with: git log -- data/wwe/events.json data/chess/days
+      # A chess check that failed for one tournament still wrote the others' days, so those are committed too.
       - name: Commit data
-        if: steps.sync.outcome == 'success'
+        if: steps.sync.outcome == 'success' || steps.chess.outcome != 'skipped'
+        env:
+          SYNC_OK: ${{ steps.sync.outcome == 'success' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/wwe
-          if git diff --cached --quiet -- data/wwe/events.json; then
-            git commit -m "chore(wwe): checked $(date -u +%F), no changes"
-          else
-            git commit -m "feat(wwe): schedule changed $(date -u +%F)"
+          if [ "$SYNC_OK" = true ]; then
+            git add data/wwe
+            if git diff --cached --quiet -- data/wwe/events.json; then
+              git commit -m "chore(wwe): checked $(date -u +%F), no changes"
+            else
+              git commit -m "feat(wwe): schedule changed $(date -u +%F)"
+            fi
           fi
-          git pull --rebase --quiet origin main
-          git push origin HEAD:main
+          if [ -d data/chess/days ]; then
+            git add data/chess/days
+            git diff --cached --quiet -- data/chess/days || git commit -m "feat(chess): game times updated $(date -u +%F)"
+          fi
+          if [ "$(git rev-list --count origin/main..HEAD)" -gt 0 ]; then
+            git pull --rebase --quiet origin main
+            git push origin HEAD:main
+          fi
       - name: Build site
-        run: bun run build ${{ steps.sync.outcome == 'failure' && '--sync-failed' || '' }}
+        run: bun run build ${{ steps.sync.outcome == 'failure' && '--sync-failed' || '' }} ${{ steps.chess.outcome == 'failure' && '--chess-failed' || '' }}
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
@@ -102,8 +121,12 @@ jobs:
         id: deploy_retry_2
         if: steps.deploy_retry_1.outcome == 'failure'
         uses: actions/deploy-pages@v5 # no continue-on-error: the last failure fails the run
-      - name: Fail the run if the sync failed
-        if: steps.sync.outcome == 'failure'
+      - name: Fail the run if the sync or the chess check failed
+        if: steps.sync.outcome == 'failure' || steps.chess.outcome == 'failure'
+        env:
+          SYNC: ${{ steps.sync.outcome }}
+          CHESS: ${{ steps.chess.outcome }}
         run: |
-          echo "WWE sync failed; the last good calendars were deployed." >&2
+          [ "$SYNC" = failure ] && echo "WWE sync failed; the last good WWE calendar was deployed." >&2
+          [ "$CHESS" = failure ] && echo "Chess check failed (see its step); the last good chess times were deployed." >&2
           exit 1

@@ -3,10 +3,12 @@
  *
  *   bun run build                  build from data/
  *   bun run build --sync-failed    same, and mark the WWE feed "Last check failed"
+ *   bun run build --chess-failed   same, for the chess feed (the Lichess check failed)
  */
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { DEFAULT_DATA_DIR, FEEDS, dataFile, loadEvents } from "./feeds";
+import { existsSync } from "node:fs";
+import { DEFAULT_DATA_DIR, FEEDS, changePaths, loadEvents } from "./feeds";
 import { lastChanged } from "./git";
 import { buildCalendar } from "./ics";
 import { renderIndex, type FeedStatus } from "./site";
@@ -19,6 +21,8 @@ export interface BuildOptions {
   now?: Date;
   /** The WWE sync before this build failed: the page says so beside that feed */
   syncFailed?: boolean;
+  /** The chess check before this build failed: the page says so beside that feed */
+  chessFailed?: boolean;
   /** When a data file last changed. Default: from git (`lastChanged`). */
   changedAt?: (path: string) => Promise<Date>;
 }
@@ -35,7 +39,8 @@ export async function buildSite(opts: BuildOptions = {}): Promise<FeedStatus[]> 
   for (const feed of FEEDS) {
     const events = await loadEvents(feed, dataDir);
     // The stamp is when the events last changed, so unchanged data rebuilds to the same bytes.
-    const changed = await changedAt(dataFile(feed, dataDir));
+    const paths = changePaths(feed, dataDir).filter((p, i) => i === 0 || existsSync(p));
+    const changed = new Date(Math.max(...(await Promise.all(paths.map(changedAt))).map((d) => d.getTime())));
     await Bun.write(join(outDir, "calendars", feed.file), buildCalendar(events, feed.meta, changed));
 
     const isWwe = feed.slug === "wwe-ples";
@@ -55,7 +60,7 @@ export async function buildSite(opts: BuildOptions = {}): Promise<FeedStatus[]> 
       eventCount: events.length,
       changedAt: changed.toISOString(),
       checkedAt,
-      checkFailed: isWwe && !!opts.syncFailed,
+      checkFailed: isWwe ? !!opts.syncFailed : !!opts.chessFailed,
       hasAlerts: feed.hasAlerts,
     });
   }
@@ -67,7 +72,10 @@ export async function buildSite(opts: BuildOptions = {}): Promise<FeedStatus[]> 
 }
 
 if (import.meta.main) {
-  const statuses = await buildSite({ syncFailed: Bun.argv.includes("--sync-failed") });
+  const statuses = await buildSite({
+    syncFailed: Bun.argv.includes("--sync-failed"),
+    chessFailed: Bun.argv.includes("--chess-failed"),
+  });
   for (const s of statuses) {
     console.log(
       `${s.file}: ${s.eventCount} events, changed ${s.changedAt}, checked ${s.checkedAt}${s.checkFailed ? " (last check failed)" : ""}`,
