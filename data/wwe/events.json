@@ -1,14 +1,6 @@
 {
   "events": [
     {
-      "id": "2026-10-10-money-in-the-bank",
-      "name": "WWE Money in the Bank",
-      "date": "2026-10-10",
-      "venue": "Smoothie King Center",
-      "city": "New Orleans, Louisiana",
-      "source": "wikipedia"
-    },
-    {
       "id": "2026-11-07-crown-jewel",
       "name": "WWE Crown Jewel",
       "date": "2026-11-07",
