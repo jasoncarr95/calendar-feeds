@@ -6,7 +6,8 @@
  */
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { DEFAULT_DATA_DIR, FEEDS, dataFile, loadEvents } from "./feeds";
+import { existsSync } from "node:fs";
+import { DEFAULT_DATA_DIR, FEEDS, changePaths, loadEvents } from "./feeds";
 import { lastChanged } from "./git";
 import { buildCalendar } from "./ics";
 import { renderIndex, type FeedStatus } from "./site";
@@ -35,7 +36,8 @@ export async function buildSite(opts: BuildOptions = {}): Promise<FeedStatus[]> 
   for (const feed of FEEDS) {
     const events = await loadEvents(feed, dataDir);
     // The stamp is when the events last changed, so unchanged data rebuilds to the same bytes.
-    const changed = await changedAt(dataFile(feed, dataDir));
+    const paths = changePaths(feed, dataDir).filter((p, i) => i === 0 || existsSync(p));
+    const changed = new Date(Math.max(...(await Promise.all(paths.map(changedAt))).map((d) => d.getTime())));
     await Bun.write(join(outDir, "calendars", feed.file), buildCalendar(events, feed.meta, changed));
 
     const isWwe = feed.slug === "wwe-ples";

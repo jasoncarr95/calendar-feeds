@@ -27,7 +27,7 @@ If an alert shows on the Mac but not on the iPhone, look at the phone before the
 
 - `data/wwe/events.json` is written by the daily sync from Wikipedia's list of WWE supercards. It is rewritten only when the schedule changes, so `git log -- data/wwe/events.json` is the history of schedule changes.
 - `data/wwe/checked.json` is stamped by every successful sync.
-- `data/chess/events.json` is edited by hand.
+- `data/chess/events.json` is edited by hand. `data/chess/tournaments/` holds one file per tournament (below).
 - `bun run build` turns both into `dist/`: the two `.ics` files, the landing page and `status.json`. `dist/` is never committed; the workflow deploys it to Pages.
 
 The landing page shows two dates per feed. **Events last changed** is when the feed's data last changed. **Last checked** is when the automation last looked; if that date is old, the daily run has stopped. GitHub can start the scheduled run hours after its 09:17 UTC slot (the first one was 8 hours late), so only a date more than a day or two old means trouble.
@@ -58,6 +58,30 @@ Edit `data/chess/events.json`, run `bun run check`, and push to `main`; the push
 - `"tentative": true` marks an entry that may not happen.
 
 A mistake the check knows (a start time with no timezone, an alert on an all-day entry, a duplicate id, a date that does not exist) fails the build and names the entry instead of being published.
+
+## Add a chess tournament
+
+A tournament is one file, `data/chess/tournaments/<id>.json`, and shows as one all-day entry across its dates. The monthly suggestion run writes these (championship-cycle events straight to `main`, everything else as a pull request: merging is the yes); one can also be added by hand.
+
+```json
+{
+  "id": "tata-steel-masters-2027",
+  "name": "Tata Steel Masters 2027",
+  "kind": "approved",
+  "startDate": "2027-01-16",
+  "endDate": "2027-01-31",
+  "timezone": "Europe/Amsterdam",
+  "city": "Wijk aan Zee, Netherlands",
+  "url": "https://tatasteelchess.com/",
+  "sources": ["https://tatasteelchess.com/"],
+  "lichess": { "search": "Tata Steel Chess 2027", "section": "Masters" }
+}
+```
+
+- The file name is the `id` plus `.json`, and the id never changes once published. It must not match an id in `events.json`.
+- `kind` is `cycle` (World Championship cycle, added without asking) or `approved`.
+- `startDate` and `endDate` are the first and last playing days, inclusive. `timezone` is the venue's IANA zone.
+- `sources` lists the pages the dates came from. `lichess` (optional) is how the times check finds its broadcasts; `venue` and `notes` are optional.
 
 ## Pin a WWE bell time
 
