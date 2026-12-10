@@ -1,0 +1,18 @@
+{
+  "id": "tata-steel-masters-2027",
+  "name": "Tata Steel Masters 2027",
+  "kind": "approved",
+  "startDate": "2027-01-15",
+  "endDate": "2027-01-31",
+  "timezone": "Europe/Amsterdam",
+  "city": "Wijk aan Zee, Netherlands",
+  "url": "https://tatasteelchess.com/",
+  "sources": [
+    "https://tatasteelchess.com/en/news-media/worlds-top-players-and-rising-stars-head-tata-steel-chess-tournament-2027"
+  ],
+  "lichess": {
+    "search": "Tata Steel Chess 2027",
+    "section": "Masters"
+  },
+  "notes": "The 89th Tata Steel Chess Tournament: a 14-player classical round-robin, the Masters group."
+}
