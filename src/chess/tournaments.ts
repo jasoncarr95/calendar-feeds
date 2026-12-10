@@ -8,6 +8,7 @@
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import type { CalEvent } from "../ics";
+import type { DaysFile } from "./lichess";
 
 export interface Tournament {
   /** Never changes once published; also the file name (`<id>.json`) and the all-day entry's UID stem */
@@ -32,6 +33,8 @@ export interface Tournament {
 }
 
 export const TOURNAMENTS_DIR = join("chess", "tournaments");
+/** Written by the Lichess check, one file per tournament: the last good playing days */
+export const DAYS_DIR = join("chess", "days");
 
 const ID_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -102,8 +105,39 @@ export async function loadTournaments(dataDir: string): Promise<Tournament[]> {
   return out;
 }
 
-/** The calendar entries for one tournament: today, one all-day entry across its dates. */
-export function tournamentEvents(t: Tournament): CalEvent[] {
+/** A tournament's stored playing days, if the Lichess check has found any. */
+export async function loadDays(dataDir: string, id: string): Promise<DaysFile | undefined> {
+  const f = Bun.file(join(dataDir, DAYS_DIR, `${id}.json`));
+  return (await f.exists()) ? ((await f.json()) as DaysFile) : undefined;
+}
+
+/**
+ * The calendar entries for one tournament: one timed entry per playing day once the Lichess check has
+ * found them, otherwise one all-day entry across its dates.
+ */
+export function tournamentEvents(t: Tournament, days?: DaysFile): CalEvent[] {
+  if (days?.days.length) {
+    return days.days.map((d) => ({
+      id: `${t.id}-day-${String(d.n).padStart(2, "0")}`,
+      name: `${t.name} — ${d.label}`,
+      date: d.date,
+      startTime: d.startTime,
+      timezone: t.timezone,
+      durationMinutes: 15,
+      alertMinutesBefore: 15,
+      ...(d.tentative ? { tentative: true } : {}),
+      venue: t.venue,
+      city: t.city,
+      url: t.url,
+      notes: [
+        t.notes,
+        `${d.label}. This short entry marks the first game's start (rounded down to the half hour); play lasts much longer.`,
+        `Official site: ${t.url}`,
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    }));
+  }
   return [
     {
       id: t.id,

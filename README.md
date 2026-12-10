@@ -28,6 +28,7 @@ If an alert shows on the Mac but not on the iPhone, look at the phone before the
 - `data/wwe/events.json` is written by the daily sync from Wikipedia's list of WWE supercards. It is rewritten only when the schedule changes, so `git log -- data/wwe/events.json` is the history of schedule changes.
 - `data/wwe/checked.json` is stamped by every successful sync.
 - `data/chess/events.json` is edited by hand. `data/chess/tournaments/` holds one file per tournament (below).
+- `data/chess/days/` is written by the chess check (`bun run check-chess`), which runs with the daily sync and three more times a day: for each tournament with a `lichess` block it reads Lichess's broadcasts and stores one playing day per file entry, with its first game's start. It is also the last good copy: a failed check keeps it and the page shows "Last check failed" beside the chess feed only.
 - `bun run build` turns both into `dist/`: the two `.ics` files, the landing page and `status.json`. `dist/` is never committed; the workflow deploys it to Pages.
 
 The landing page shows two dates per feed. **Events last changed** is when the feed's data last changed. **Last checked** is when the automation last looked; if that date is old, the daily run has stopped. GitHub can start the scheduled run hours after its 09:17 UTC slot (the first one was 8 hours late), so only a date more than a day or two old means trouble.
@@ -81,7 +82,10 @@ A tournament is one file, `data/chess/tournaments/<id>.json`, and shows as one a
 - The file name is the `id` plus `.json`, and the id never changes once published. It must not match an id in `events.json`.
 - `kind` is `cycle` (World Championship cycle, added without asking) or `approved`.
 - `startDate` and `endDate` are the first and last playing days, inclusive. `timezone` is the venue's IANA zone.
-- `sources` lists the pages the dates came from. `lichess` (optional) is how the times check finds its broadcasts; `venue` and `notes` are optional.
+- `sources` lists the pages the dates came from; `venue` and `notes` are optional.
+- `lichess` (optional) is how the chess check finds its game times. `search` is a phrase every broadcast of the event has in its name, with the year (Lichess search is literal: "Tata Steel Chess 2027", not "Tata Steel Masters 2027"). `section` names the one section to take, as it appears after the phrase ("Masters"); without it, Women, Challengers, Amateurs, Swiss, Junior and lower-board ("31+") sections are left out.
+
+Once Lichess publishes the rounds, the all-day entry gives way to one timed entry per playing day (`<id>-day-01`, …) at its first game's start, rounded down to the half hour, with the 15-minute alert. A day keeps its id when it moves; a number is never reused. The check fails (and emails) when a tournament has started with no times, or when two matched broadcasts running side by side disagree about a day's start by more than an hour: add a `section` then. It stops checking a tournament three days after it ends.
 
 ## Pin a WWE bell time
 

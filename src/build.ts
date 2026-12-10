@@ -3,6 +3,7 @@
  *
  *   bun run build                  build from data/
  *   bun run build --sync-failed    same, and mark the WWE feed "Last check failed"
+ *   bun run build --chess-failed   same, for the chess feed (the Lichess check failed)
  */
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
@@ -20,6 +21,8 @@ export interface BuildOptions {
   now?: Date;
   /** The WWE sync before this build failed: the page says so beside that feed */
   syncFailed?: boolean;
+  /** The chess check before this build failed: the page says so beside that feed */
+  chessFailed?: boolean;
   /** When a data file last changed. Default: from git (`lastChanged`). */
   changedAt?: (path: string) => Promise<Date>;
 }
@@ -57,7 +60,7 @@ export async function buildSite(opts: BuildOptions = {}): Promise<FeedStatus[]> 
       eventCount: events.length,
       changedAt: changed.toISOString(),
       checkedAt,
-      checkFailed: isWwe && !!opts.syncFailed,
+      checkFailed: isWwe ? !!opts.syncFailed : !!opts.chessFailed,
       hasAlerts: feed.hasAlerts,
     });
   }
@@ -69,7 +72,10 @@ export async function buildSite(opts: BuildOptions = {}): Promise<FeedStatus[]> 
 }
 
 if (import.meta.main) {
-  const statuses = await buildSite({ syncFailed: Bun.argv.includes("--sync-failed") });
+  const statuses = await buildSite({
+    syncFailed: Bun.argv.includes("--sync-failed"),
+    chessFailed: Bun.argv.includes("--chess-failed"),
+  });
   for (const s of statuses) {
     console.log(
       `${s.file}: ${s.eventCount} events, changed ${s.changedAt}, checked ${s.checkedAt}${s.checkFailed ? " (last check failed)" : ""}`,

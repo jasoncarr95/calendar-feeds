@@ -5,6 +5,7 @@
   "description": "Calendar subscription feeds: WWE PLEs and major chess tournaments",
   "scripts": {
     "sync": "bun run src/wwe/cli.ts",
+    "check-chess": "bun run src/chess/check.ts",
     "build": "bun run src/build.ts",
     "test": "bun test",
     "check": "bun test && bunx tsc --noEmit"

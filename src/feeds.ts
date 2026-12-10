@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { TOURNAMENTS_DIR, loadTournaments, tournamentEvents } from "./chess/tournaments";
+import { DAYS_DIR, TOURNAMENTS_DIR, loadDays, loadTournaments, tournamentEvents } from "./chess/tournaments";
 import type { CalEvent, CalendarMeta } from "./ics";
 
 export interface Feed {
@@ -54,7 +54,7 @@ export function dataFile(feed: Feed, dataDir: string = DEFAULT_DATA_DIR): string
 
 /** Every path whose last change is the feed's "Events last changed" date. */
 export function changePaths(feed: Feed, dataDir: string = DEFAULT_DATA_DIR): string[] {
-  return [dataFile(feed, dataDir), ...(feed.tournaments ? [join(dataDir, TOURNAMENTS_DIR)] : [])];
+  return [dataFile(feed, dataDir), ...(feed.tournaments ? [join(dataDir, TOURNAMENTS_DIR), join(dataDir, DAYS_DIR)] : [])];
 }
 
 /** The hand-entered events, then (chess) each tournament's entries. */
@@ -64,5 +64,6 @@ export async function loadEvents(feed: Feed, dataDir: string = DEFAULT_DATA_DIR)
   if (!Array.isArray(parsed.events)) throw new Error(`${path}: expected { "events": [...] }`);
   if (!feed.tournaments) return parsed.events;
   const tournaments = await loadTournaments(dataDir);
-  return [...parsed.events, ...tournaments.flatMap(tournamentEvents)];
+  const perTournament = await Promise.all(tournaments.map(async (t) => tournamentEvents(t, await loadDays(dataDir, t.id))));
+  return [...parsed.events, ...perTournament.flat()];
 }
