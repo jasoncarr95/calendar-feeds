@@ -8,7 +8,6 @@ export interface Feed {
   meta: CalendarMeta;
   /** Repo-relative path of the feed's data file */
   dataPath: string;
-  hasAlerts: boolean;
 }
 
 export const FEEDS: Feed[] = [
@@ -23,7 +22,6 @@ export const FEEDS: Feed[] = [
       allDayNote: "Start time TBA — WWE PLEs in North America usually begin 7–8 PM ET.",
     },
     dataPath: "data/wwe/events.json",
-    hasAlerts: false,
   },
   {
     slug: "chess-tournaments",
@@ -36,7 +34,6 @@ export const FEEDS: Feed[] = [
       defaultDurationMinutes: 15,
     },
     dataPath: "data/chess/events.json",
-    hasAlerts: true,
   },
 ];
 

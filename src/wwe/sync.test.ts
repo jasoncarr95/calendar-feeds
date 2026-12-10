@@ -35,6 +35,33 @@ test("a second sync of the same page changes only the stamp", async () => {
   expect((await Bun.file(`${dataDir}/wwe/checked.json`).json()).checkedAt).toBe("2026-11-10T09:17:00.000Z");
 });
 
+test("a past show aging out rewrites the file but is not a schedule change", async () => {
+  const first = await syncWwe({ html: WIKI_FIXTURE, dataDir, now: NOW });
+  expect(first.scheduleChanged).toBe(true);
+  // Two days on, the look-back window starts after the earliest show (2026-09-11).
+  const r = await syncWwe({ html: WIKI_FIXTURE, dataDir, now: new Date("2026-11-11T09:17:00Z") });
+  expect(r.events.length).toBe(first.events.length - 1);
+  expect(r.changed).toBe(true);
+  expect(r.scheduleChanged).toBe(false);
+});
+
+test("an edited show is a schedule change, even on a day another show ages out", async () => {
+  await syncWwe({ html: WIKI_FIXTURE, dataDir, now: NOW });
+  const path = `${dataDir}/wwe/events.json`;
+  const file = await Bun.file(path).json();
+  file.events[file.events.length - 1].venue = "Somewhere Else";
+  await Bun.write(path, JSON.stringify(file, null, 2) + "\n");
+  const r = await syncWwe({ html: WIKI_FIXTURE, dataDir, now: new Date("2026-11-11T09:17:00Z") });
+  expect(r.changed).toBe(true);
+  expect(r.scheduleChanged).toBe(true);
+});
+
+test("an unchanged sync is no schedule change", async () => {
+  await syncWwe({ html: WIKI_FIXTURE, dataDir, now: NOW });
+  const r = await syncWwe({ html: WIKI_FIXTURE, dataDir, now: new Date("2026-11-10T09:17:00Z") });
+  expect([r.changed, r.scheduleChanged]).toEqual([false, false]);
+});
+
 test("the events file has no timestamp of its own", async () => {
   await syncWwe({ html: WIKI_FIXTURE, dataDir, now: NOW });
   expect(Object.keys(await Bun.file(`${dataDir}/wwe/events.json`).json())).toEqual(["events"]);

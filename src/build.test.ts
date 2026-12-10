@@ -25,7 +25,6 @@ test("writes both calendars, the page and status.json", async () => {
   expect(status.feeds.map((f: FeedStatus) => f.slug)).toEqual(["wwe-ples", "chess-tournaments"]);
   expect(status.builtAt).toBe("2026-11-10T09:17:00.000Z");
   expect(feeds[1].checkedAt).toBe("2026-11-10T09:17:00.000Z");
-  expect(await Bun.file(`${outDir}/.nojekyll`).exists()).toBe(true);
 });
 
 test("rebuilding unchanged data is byte-identical", async () => {
@@ -52,7 +51,27 @@ test("the page links each feed by webcal and shows both dates", async () => {
   expect(html).toContain('datetime="2026-11-10T09:17:00.000Z"');
   expect(html).toContain("Remove Alerts");
   expect(html.match(/Remove Alerts/g)?.length).toBe(1);
+  expect(html).toContain("alerts you 15 minutes before each game");
   expect(html).not.toContain("Last check failed");
+});
+
+test("the alert note reads its lead time from the events", () => {
+  const feed: FeedStatus = {
+    slug: "x",
+    title: "X",
+    description: "d",
+    file: "x.ics",
+    eventCount: 2,
+    changedAt: "2026-11-09T00:00:00.000Z",
+    checkedAt: "2026-11-09T00:00:00.000Z",
+    checkFailed: false,
+    alertMinutes: [10],
+  };
+  const note = (alertMinutes: number[]) => renderIndex([{ ...feed, alertMinutes }], now);
+  expect(note([10])).toContain("alerts you 10 minutes before each game.");
+  expect(note([1])).toContain("alerts you 1 minute before each game.");
+  expect(note([0])).toContain("alerts you when each game starts.");
+  expect(note([5, 15])).toContain("alerts you before each game.");
 });
 
 test("a failed sync is shown on the WWE feed only", async () => {
@@ -92,7 +111,7 @@ test("the page escapes feed text", () => {
         changedAt: "2026-11-09T00:00:00.000Z",
         checkedAt: "2026-11-09T00:00:00.000Z",
         checkFailed: false,
-        hasAlerts: false,
+        alertMinutes: [],
       },
     ],
     now,

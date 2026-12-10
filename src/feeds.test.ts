@@ -48,9 +48,9 @@ test("both real data files pass validation", async () => {
 });
 
 test("the two feeds publish under their fixed file names", () => {
-  expect(FEEDS.map((f) => [f.slug, f.file, f.hasAlerts])).toEqual([
-    ["wwe-ples", "wwe-ples.ics", false],
-    ["chess-tournaments", "chess-tournaments.ics", true],
+  expect(FEEDS.map((f) => [f.slug, f.file])).toEqual([
+    ["wwe-ples", "wwe-ples.ics"],
+    ["chess-tournaments", "chess-tournaments.ics"],
   ]);
 });
 

@@ -56,13 +56,12 @@ export async function buildSite(opts: BuildOptions = {}): Promise<FeedStatus[]> 
       changedAt: changed.toISOString(),
       checkedAt,
       checkFailed: isWwe && !!opts.syncFailed,
-      hasAlerts: feed.hasAlerts,
+      alertMinutes: [...new Set(events.flatMap((e) => e.alertMinutesBefore ?? []))].sort((a, b) => a - b),
     });
   }
 
   await Bun.write(join(outDir, "index.html"), renderIndex(statuses, now));
   await Bun.write(join(outDir, "status.json"), JSON.stringify({ builtAt: now.toISOString(), feeds: statuses }, null, 2) + "\n");
-  await Bun.write(join(outDir, ".nojekyll"), "");
   return statuses;
 }
 

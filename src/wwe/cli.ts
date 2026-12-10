@@ -7,7 +7,10 @@
  *   bun run sync --html=page.html    parse a saved file instead of fetching
  *
  * FORCE_SYNC_FAILURE=1 (or true) fails at once: the workflow uses it to test the failure email.
+ * In GitHub Actions it also writes `schedule_changed=true|false` to the step's outputs, so the
+ * workflow's commit message can tell a real schedule change from past shows aging out.
  */
+import { appendFile } from "node:fs/promises";
 import { syncWwe } from "./sync";
 
 const force = process.env.FORCE_SYNC_FAILURE;
@@ -26,7 +29,7 @@ const args = new Map(
 const debug = args.has("debug") ? ([] as string[]) : undefined;
 
 try {
-  const { events, fromWikipedia, overrides, additions, changed } = await syncWwe({
+  const { events, fromWikipedia, overrides, additions, changed, scheduleChanged } = await syncWwe({
     dryRun: args.has("dry-run"),
     debug,
     ...(args.has("html") ? { html: await Bun.file(args.get("html")!).text() } : {}),
@@ -38,8 +41,9 @@ try {
   );
   console.log(
     `${fromWikipedia} from Wikipedia, ${overrides} overrides, ${additions} additions -> ${events.length} events ` +
-      `(${changed ? "schedule changed" : "no change"})`,
+      `(${scheduleChanged ? "schedule changed" : changed ? "past shows aged out" : "no change"})`,
   );
+  if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `schedule_changed=${scheduleChanged}\n`);
   if (args.has("dry-run")) console.log("(dry run — nothing written)");
 } catch (err) {
   console.error(String(err instanceof Error ? err.message : err));
