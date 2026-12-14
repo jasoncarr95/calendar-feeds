@@ -1,0 +1,19 @@
+{
+  "id": "fide-world-rapid-blitz-2026",
+  "name": "FIDE World Rapid & Blitz Championships 2026",
+  "kind": "approved",
+  "startDate": "2026-12-26",
+  "endDate": "2026-12-30",
+  "timezone": "Europe/Istanbul",
+  "city": "Istanbul, Türkiye",
+  "venue": "WOW Istanbul Hotel & Convention Center",
+  "url": "https://www.fide.com/registration-for-the-fide-world-rapid-blitz-championships-2026-now-open/",
+  "sources": [
+    "https://www.fide.com/registration-for-the-fide-world-rapid-blitz-championships-2026-now-open/",
+    "https://www.fide.com/ticket-sales-for-the-fide-world-rapid-blitz-championships-now-open/"
+  ],
+  "lichess": {
+    "search": "FIDE World Rapid & Blitz Championships 2026"
+  },
+  "notes": "FIDE's world championships in rapid (26–28 December) and blitz (29–30 December), open section."
+}

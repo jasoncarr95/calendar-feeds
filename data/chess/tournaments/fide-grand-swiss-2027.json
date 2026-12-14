@@ -1,0 +1,19 @@
+{
+  "id": "fide-grand-swiss-2027",
+  "name": "FIDE Grand Swiss 2027",
+  "kind": "cycle",
+  "startDate": "2027-05-10",
+  "endDate": "2027-05-25",
+  "timezone": "Europe/Isle_of_Man",
+  "city": "Isle of Man",
+  "url": "https://www.iomchess.com/grand-swiss-2027/",
+  "sources": [
+    "https://www.iomchess.com/grand-swiss-2027/",
+    "https://www.fide.com/fide-grand-swiss-2027-on-isle-of-man-announced/"
+  ],
+  "lichess": {
+    "search": "FIDE Grand Swiss 2027",
+    "section": "Open"
+  },
+  "notes": "The open Swiss tournament of the World Championship cycle. The winner and runner-up qualify for the 2028 Candidates."
+}
