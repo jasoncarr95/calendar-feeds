@@ -100,7 +100,7 @@ Wikipedia lists dates, not start times, so WWE events are all-day unless pinned.
 }
 ```
 
-An override is matched to its event by `date` and `name`, and its other fields are laid over the synced event. If Wikipedia later moves or renames the show, the override matches nothing and **the sync fails on purpose**, naming the entry, rather than publishing a stale second event. Fix or remove the override and the next run recovers. Shows drop off the feed 60 days after they end; an override for one of those is ignored and can be deleted whenever.
+An override is matched to its event by `date` and `name`, and its other fields are laid over the synced event. A show Wikipedia lists before WWE names it appears as "WWE PLE (name TBA)" (id `<date>-tba`); its override can give that name, "WWE TBA" or "TBA". If Wikipedia later moves or renames the show, the override matches nothing and **the sync fails on purpose**, naming the entry, rather than publishing a stale second event. Fix or remove the override and the next run recovers. Shows drop off the feed 60 days after they end; an override for one of those is ignored and can be deleted whenever.
 
 `additions` is for a whole event Wikipedia does not list: give it its own `id`, `name` and `date`. An addition that duplicates a listed event is refused; use an override for that.
 
