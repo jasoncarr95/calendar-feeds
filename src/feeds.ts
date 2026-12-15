@@ -11,7 +11,6 @@ export interface Feed {
   dataPath: string;
   /** Also reads data/chess/tournaments/ (chess only) */
   tournaments?: boolean;
-  hasAlerts: boolean;
 }
 
 export const FEEDS: Feed[] = [
@@ -26,7 +25,6 @@ export const FEEDS: Feed[] = [
       allDayNote: "Start time TBA — WWE PLEs in North America usually begin 7–8 PM ET.",
     },
     dataPath: "data/wwe/events.json",
-    hasAlerts: false,
   },
   {
     slug: "chess-tournaments",
@@ -40,7 +38,6 @@ export const FEEDS: Feed[] = [
     },
     dataPath: "data/chess/events.json",
     tournaments: true,
-    hasAlerts: true,
   },
 ];
 

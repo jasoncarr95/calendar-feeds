@@ -25,7 +25,7 @@ If an alert shows on the Mac but not on the iPhone, look at the phone before the
 
 ## How it works
 
-- `data/wwe/events.json` is written by the daily sync from Wikipedia's list of WWE supercards. It is rewritten only when the schedule changes, so `git log -- data/wwe/events.json` is the history of schedule changes.
+- `data/wwe/events.json` is written by the daily sync from Wikipedia's list of WWE supercards. It is rewritten when the schedule changes and when a past show ages out of the 60-day look-back. `git log --grep "schedule changed"` is the history of schedule changes; aging-out days are committed as `chore(wwe): checked <date>, past shows aged out`.
 - `data/wwe/checked.json` is stamped by every successful sync.
 - `data/chess/events.json` is edited by hand. `data/chess/tournaments/` holds one file per tournament (below).
 - `data/chess/days/` is written by the chess check (`bun run check-chess`), which runs with the daily sync and three more times a day: for each tournament with a `lichess` block it reads Lichess's broadcasts and stores one playing day per file entry, with its first game's start. It is also the last good copy: a failed check keeps it and the page shows "Last check failed" beside the chess feed only.
