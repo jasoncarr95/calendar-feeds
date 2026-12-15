@@ -198,6 +198,78 @@
       "city": "Geneva, Switzerland",
       "url": "https://worldchampionship.fide.com/",
       "notes": "Tiebreaks only if the classical match ends 7–7. Start time has not been announced, so this is an all-day placeholder; check the official site for updates. https://worldchampionship.fide.com/"
+    },
+    {
+      "id": "chesscom-speed-chess-championship-2026-r16-sarin-niemann",
+      "name": "Speed Chess Championship — R16: Nihal Sarin vs Hans Niemann",
+      "date": "2026-12-14",
+      "startTime": "09:00",
+      "timezone": "America/New_York",
+      "durationMinutes": 15,
+      "alertMinutesBefore": 15,
+      "city": "Online (Chess.com)",
+      "url": "https://www.chess.com/events/2026-speed-chess-championship",
+      "notes": "Speed Chess Championship XI (Chess.com) — Round of 16.\nNihal Sarin vs Hans Niemann.\nStart: 9:00 AM US Eastern.\nThis short calendar entry marks the start only; the match is about three hours of 5+1, 3+1 and 1+1 games.\nSchedule: https://www.chess.com/events/2026-speed-chess-championship/schedule"
+    },
+    {
+      "id": "chesscom-speed-chess-championship-2026-r16-abdusattorov-keymer",
+      "name": "Speed Chess Championship — R16: Nodirbek Abdusattorov vs Vincent Keymer",
+      "date": "2026-12-14",
+      "startTime": "12:30",
+      "timezone": "America/New_York",
+      "durationMinutes": 15,
+      "alertMinutesBefore": 15,
+      "city": "Online (Chess.com)",
+      "url": "https://www.chess.com/events/2026-speed-chess-championship",
+      "notes": "Speed Chess Championship XI (Chess.com) — Round of 16.\nNodirbek Abdusattorov vs Vincent Keymer.\nStart: 12:30 PM US Eastern.\nThis short calendar entry marks the start only; the match is about three hours of 5+1, 3+1 and 1+1 games.\nSchedule: https://www.chess.com/events/2026-speed-chess-championship/schedule"
+    },
+    {
+      "id": "chesscom-speed-chess-championship-2026-r16-caruana-sindarov",
+      "name": "Speed Chess Championship — R16: Fabiano Caruana vs Javokhir Sindarov",
+      "date": "2026-12-16",
+      "startTime": "12:30",
+      "timezone": "America/New_York",
+      "durationMinutes": 15,
+      "alertMinutesBefore": 15,
+      "city": "Online (Chess.com)",
+      "url": "https://www.chess.com/events/2026-speed-chess-championship",
+      "notes": "Speed Chess Championship XI (Chess.com) — Round of 16.\nFabiano Caruana vs Javokhir Sindarov.\nStart: 12:30 PM US Eastern.\nThis short calendar entry marks the start only; the match is about three hours of 5+1, 3+1 and 1+1 games.\nSchedule: https://www.chess.com/events/2026-speed-chess-championship/schedule"
+    },
+    {
+      "id": "chesscom-speed-chess-championship-2026-r16-carlsen-movahed",
+      "name": "Speed Chess Championship — R16: Magnus Carlsen vs Sina Movahed",
+      "date": "2026-12-17",
+      "startTime": "09:00",
+      "timezone": "America/New_York",
+      "durationMinutes": 15,
+      "alertMinutesBefore": 15,
+      "city": "Online (Chess.com)",
+      "url": "https://www.chess.com/events/2026-speed-chess-championship",
+      "notes": "Speed Chess Championship XI (Chess.com) — Round of 16.\nMagnus Carlsen vs Sina Movahed.\nStart: 9:00 AM US Eastern.\nThis short calendar entry marks the start only; the match is about three hours of 5+1, 3+1 and 1+1 games.\nSchedule: https://www.chess.com/events/2026-speed-chess-championship/schedule"
+    },
+    {
+      "id": "chesscom-speed-chess-championship-2026-finals-semifinals",
+      "name": "Speed Chess Championship — Semifinals",
+      "date": "2027-02-05",
+      "city": "London, UK",
+      "url": "https://www.chess.com/events/2026-speed-chess-championship",
+      "notes": "Speed Chess Championship XI (Chess.com). Live finals, day 1: both semifinals.\nPlayed live at 180 Studios, London. Start time has not been announced, so this is an all-day entry.\nSchedule: https://www.chess.com/events/2026-speed-chess-championship/schedule"
+    },
+    {
+      "id": "chesscom-speed-chess-championship-2026-finals-consolation",
+      "name": "Speed Chess Championship — Third-place match",
+      "date": "2027-02-06",
+      "city": "London, UK",
+      "url": "https://www.chess.com/events/2026-speed-chess-championship",
+      "notes": "Speed Chess Championship XI (Chess.com). Live finals, day 2: the semifinal losers play for third place.\nPlayed live at 180 Studios, London. Start time has not been announced, so this is an all-day entry.\nSchedule: https://www.chess.com/events/2026-speed-chess-championship/schedule"
+    },
+    {
+      "id": "chesscom-speed-chess-championship-2026-finals-final",
+      "name": "Speed Chess Championship — Final",
+      "date": "2027-02-07",
+      "city": "London, UK",
+      "url": "https://www.chess.com/events/2026-speed-chess-championship",
+      "notes": "Speed Chess Championship XI (Chess.com). Live finals, day 3: the final.\nPlayed live at 180 Studios, London. Start time has not been announced, so this is an all-day entry.\nSchedule: https://www.chess.com/events/2026-speed-chess-championship/schedule"
     }
   ]
 }
