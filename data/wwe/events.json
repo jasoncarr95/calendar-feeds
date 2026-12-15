@@ -46,6 +46,7 @@
       "date": "2027-03-06",
       "venue": "Kia Center",
       "city": "Orlando, Florida",
+      "notes": "Sequentially referred to as Saturday Night's Main Event 46",
       "source": "wikipedia"
     },
     {
@@ -53,15 +54,17 @@
       "name": "WWE WrestleMania 43",
       "date": "2027-04-10",
       "city": "Riyadh, Saudi Arabia",
+      "notes": "Will air as a two-part event",
       "source": "wikipedia",
       "endDate": "2027-04-11"
     },
     {
       "id": "2027-06-12-tba",
-      "name": "WWE TBA",
+      "name": "WWE PLE (name TBA)",
       "date": "2027-06-12",
       "venue": "Estadio Banorte",
       "city": "Coyoacán, Mexico City, Mexico",
+      "notes": "WWE has booked this date but not yet named the show. Will feature Rey Mysterio's retirement match",
       "source": "wikipedia"
     }
   ]
