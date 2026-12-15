@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { DEFAULT_DATA_DIR } from "../feeds";
 import { validateEvents } from "../ics";
-import { fetchWikipediaHtml, parseWikipediaHtml, slugify } from "./wikipedia";
+import { fetchWikipediaHtml, isPlaceholderName, parseWikipediaHtml, slugify } from "./wikipedia";
 import type { EventsFile, PleEvent } from "./types";
 
 /** If Wikipedia yields fewer than this, assume the page changed and keep the old data. */
@@ -41,7 +41,9 @@ export interface SyncResult {
   scheduleChanged: boolean;
 }
 
-const key = (e: { date: string; name: string }) => `${e.date}:${slugify(e.name.replace(/^(wwe|aaa)\s+/i, ""))}`;
+/** An unnamed show matches whether the override says "TBA", "WWE TBA" or the feed's "WWE PLE (name TBA)". */
+const key = (e: { date: string; name: string }) =>
+  `${e.date}:${isPlaceholderName(e.name) ? "tba" : slugify(e.name.replace(/^(wwe|aaa)\s+/i, ""))}`;
 
 const serialize = (events: PleEvent[]) => JSON.stringify({ events } satisfies EventsFile, null, 2) + "\n";
 

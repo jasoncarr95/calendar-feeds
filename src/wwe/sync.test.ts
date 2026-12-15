@@ -172,3 +172,10 @@ test("FORCE_SYNC_FAILURE makes the command fail before it does anything", async 
   expect(await proc.exited).toBe(1);
   expect(await new Response(proc.stderr).text()).toContain("Forced failure (FORCE_SYNC_FAILURE)");
 });
+
+test("an override finds an unnamed show by its old name, its raw name or its feed title", () => {
+  for (const name of ["WWE TBA", "TBA", "WWE PLE (name TBA)"]) {
+    const out = mergeManual(synced, { overrides: [{ date: "2027-06-12", name, startTime: "20:00" }], additions: [] });
+    expect(out.find((e) => e.id === "2027-06-12-tba")).toMatchObject({ startTime: "20:00", source: "manual" });
+  }
+});

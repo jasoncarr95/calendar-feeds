@@ -17,9 +17,16 @@ export const EXCLUDE = /\b(NXT|Worlds Collide|Ola de Calor|Speed|Evolve|Tribute 
  * An Event cell Wikipedia fills in before WWE names the show: the date and venue are booked, the
  * name is not. Such a row stays in the feed under PLACEHOLDER_TITLE rather than as "WWE TBA".
  */
-export const PLACEHOLDER_NAME = /^(tba|tbd|to be (announced|determined|confirmed)|unnamed|untitled)( event)?$/i;
+export const PLACEHOLDER_NAME =
+  /^(tba|tbd|tbc|to be (announced|determined|confirmed)|unnamed|untitled)( event)?( \(.*\))?$/i;
 export const PLACEHOLDER_TITLE = "WWE PLE (name TBA)";
 const PLACEHOLDER_NOTE = "WWE has booked this date but not yet named the show.";
+
+/** A raw placeholder ("TBA"), as the feed once published it ("WWE TBA"), or the feed's title for one. */
+export function isPlaceholderName(name: string): boolean {
+  const bare = name.replace(/^wwe\s+/i, "");
+  return PLACEHOLDER_NAME.test(bare) || bare === PLACEHOLDER_TITLE.replace(/^WWE /, "");
+}
 
 /** Wikipedia tints NXT-branded rows with this background (see the legend table above each year). */
 export const NXT_BG = /#ffff80/i;
@@ -178,6 +185,7 @@ export function parseWikipediaHtml(html: string, opts: ParseOptions = {}): PleEv
     }
     const venueCol = findColumn(header, [/venue/, /arena/]);
     const cityCol = findColumn(header, [/^location$/, /^city$/, /location/, /city/]);
+    const notesCol = findColumn(header, [/^notes?$/]);
     debug?.push(`table year=${year ?? "?"} rows=${rows.length - 1} header=[${header.join(" | ")}]`);
 
     for (const row of rows.slice(1)) {
@@ -198,6 +206,7 @@ export function parseWikipediaHtml(html: string, opts: ParseOptions = {}): PleEv
         ...(cityCol !== -1 && row.cells[cityCol] && row.cells[cityCol] !== "TBA"
           ? { city: row.cells[cityCol] }
           : {}),
+        ...(notesCol !== -1 && row.cells[notesCol] ? { notes: row.cells[notesCol] } : {}),
         source: "wikipedia",
         _year: year ?? 0,
       });
@@ -222,9 +231,9 @@ function brandPrefix(name: string): string {
 export function finalize(raws: Raw[]): PleEvent[] {
   const groups = new Map<string, Raw[]>();
   for (const r of raws) {
-    // Unnamed shows all share the name "TBA", so only rows at one venue are nights of one show.
+    // Unnamed shows all share the name "TBA", so only rows at one place can be nights of one show.
     const k = PLACEHOLDER_NAME.test(r.name)
-      ? `${r._year}:${slugify(r.name)}:${r.venue ?? r.date}:${r.city ?? ""}`
+      ? `${r._year}:tba:${slugify(r.venue ?? r.city ?? "")}`
       : `${r._year}:${slugify(r.name)}`;
     groups.set(k, [...(groups.get(k) ?? []), r]);
   }
@@ -239,24 +248,45 @@ export function finalize(raws: Raw[]): PleEvent[] {
       if (prev && addDays(prev.endDate ?? prev.date, 1) === ev.date) run!.push(ev);
       else runs.push([ev]);
     }
+    const placeholder = PLACEHOLDER_NAME.test(group[0].name);
     runs.forEach((run, i) => {
       const first = run[0];
       const last = run.at(-1)!;
       const end = last.endDate ?? last.date;
-      const night = runs.length > 1 ? ` (Night ${i + 1})` : "";
-      const name = first.name + night;
-      const placeholder = PLACEHOLDER_NAME.test(first.name);
-      out.push({
-        ...first,
-        _year: undefined,
-        name: placeholder ? PLACEHOLDER_TITLE + night : brandPrefix(name) + name,
-        // the id keeps the raw name, so "2027-06-12-tba" stays the same event once published
-        id: `${first.date}-${slugify(name)}`,
-        ...(placeholder && !first.notes ? { notes: PLACEHOLDER_NOTE } : {}),
-        ...(end !== first.date ? { endDate: end } : {}),
-      } as PleEvent);
+      const { _year, ...rest } = first;
+      const ev: PleEvent = { ...rest, ...(end !== first.date ? { endDate: end } : {}) };
+      if (placeholder) {
+        // Separate runs at one place are separate unnamed shows, not nights of one, and are told
+        // apart by date. The id keeps the raw name, so "2027-06-12-tba" stays the same event.
+        out.push({
+          ...ev,
+          name: PLACEHOLDER_TITLE,
+          id: `${first.date}-tba`,
+          notes: first.notes ? `${PLACEHOLDER_NOTE} ${first.notes}` : PLACEHOLDER_NOTE,
+        });
+      } else {
+        const name = runs.length > 1 ? `${first.name} (Night ${i + 1})` : first.name;
+        out.push({ ...ev, name: brandPrefix(name) + name, id: `${first.date}-${slugify(name)}` });
+      }
     });
   }
+
+  // Two unnamed shows on one date: the first listed keeps the plain id, the others name their place.
+  const seen = new Set<string>();
+  for (const e of out) {
+    if (!seen.has(e.id)) {
+      seen.add(e.id);
+      continue;
+    }
+    const place = e.city ?? e.venue;
+    let n = 2;
+    let id = place ? `${e.id}-${slugify(place)}` : `${e.id}-${n}`;
+    while (seen.has(id)) id = `${e.id}-${++n}`;
+    seen.add(id);
+    e.id = id;
+    e.name = `${PLACEHOLDER_TITLE}, ${place ?? `#${n}`}`;
+  }
+
   return out.sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name));
 }
 
