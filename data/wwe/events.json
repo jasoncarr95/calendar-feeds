@@ -41,6 +41,22 @@
       "source": "wikipedia"
     },
     {
+      "id": "2027-03-06-saturday-night-s-main-event",
+      "name": "WWE Saturday Night's Main Event",
+      "date": "2027-03-06",
+      "venue": "Kia Center",
+      "city": "Orlando, Florida",
+      "source": "wikipedia"
+    },
+    {
+      "id": "2027-04-10-wrestlemania-43",
+      "name": "WWE WrestleMania 43",
+      "date": "2027-04-10",
+      "city": "Riyadh, Saudi Arabia",
+      "source": "wikipedia",
+      "endDate": "2027-04-11"
+    },
+    {
       "id": "2027-06-12-tba",
       "name": "WWE TBA",
       "date": "2027-06-12",
