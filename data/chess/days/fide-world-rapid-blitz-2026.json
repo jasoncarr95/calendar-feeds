@@ -1,0 +1,41 @@
+{
+  "tournamentId": "fide-world-rapid-blitz-2026",
+  "nextNumber": 3,
+  "days": [
+    {
+      "n": 1,
+      "date": "2026-12-29",
+      "startTime": "14:00",
+      "label": "Round 1 to Round 13",
+      "roundIds": [
+        "5eN0Yh82",
+        "CH3adY7P",
+        "GT6OIftN",
+        "Hll5OLBD",
+        "KFNzpmDg",
+        "SDejJZIU",
+        "XXIwjCxW",
+        "bDNumlhe",
+        "bIRIahFC",
+        "dvLnnFvO",
+        "szEbiBoK",
+        "vHMreyUz",
+        "yQmeM0qv"
+      ]
+    },
+    {
+      "n": 2,
+      "date": "2026-12-30",
+      "startTime": "14:00",
+      "label": "Round 14 to Round 19",
+      "roundIds": [
+        "MrstmtYP",
+        "W1rUdJcP",
+        "YiFS46J5",
+        "brufqsFR",
+        "jik3D7Kg",
+        "yZOMa3Si"
+      ]
+    }
+  ]
+}
