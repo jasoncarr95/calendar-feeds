@@ -188,6 +188,8 @@ test("check: a tournament more than three weeks away is skipped without a reques
   expect((await checkTournament(tata, client, new Date("2025-12-26T12:00:00Z"))).outcome).toMatchObject({ status: "skipped", why: "more than 21 days away" });
   expect(client.calls).toEqual([]);
   expect((await checkTournament(tata, client, new Date("2025-12-27T12:00:00Z"))).outcome.status).toBe("updated");
+  // 23:30 UTC on the 26th is already the 27th in Amsterdam
+  expect((await checkTournament(tata, client, new Date("2025-12-26T23:30:00Z"))).outcome.status).toBe("updated");
 });
 
 test("check: the nearest tournament goes first, whatever its file name", async () => {
