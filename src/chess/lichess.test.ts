@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { checkChess, checkTournament, type LichessClient } from "./check";
+import { checkChess, checkTournament, lichessClient, type LichessClient } from "./check";
 import fx from "./fixtures/lichess.json";
 import { localHalfHour, matchBroadcasts, numberDays, playingDays, type LichessBroadcast, type LichessTour } from "./lichess";
 import { tournamentEvents, type Tournament } from "./tournaments";
@@ -163,6 +163,78 @@ test("check: an ended tournament (three days on) and one without a lichess block
   expect((await checkTournament(tata, client, new Date("2026-02-05T12:00:00Z"))).outcome.status).toBe("skipped");
   expect((await checkTournament({ ...tata, lichess: undefined }, client, new Date("2026-01-20T12:00:00Z"))).outcome.status).toBe("skipped");
   expect(client.calls).toEqual([]);
+});
+
+test("check: finding nothing for a tournament that has stored days fails, before the start too, and keeps them", async () => {
+  const dataDir = await mkdtemp(join(tmpdir(), "calendar-feeds-check-"));
+  await Bun.write(join(dataDir, "chess", "tournaments", `${tata.id}.json`), JSON.stringify(tata));
+  const now = new Date("2026-01-10T12:00:00Z");
+  await checkChess({ dataDir, client: fixtureClient(), now });
+  const file = join(dataDir, "chess", "days", `${tata.id}.json`);
+  const written = await Bun.file(file).text();
+
+  const empty: LichessClient = { search: async () => [], broadcast: async () => { throw new Error("unused"); } };
+  const [outcome] = await checkChess({ dataDir, client: empty, now });
+  expect(outcome).toEqual({
+    id: tata.id,
+    status: "failed",
+    problem: '13 days are stored, but no Lichess broadcast matches "Tata Steel Chess 2026" (0 search results)',
+  });
+  expect(await Bun.file(file).text()).toBe(written);
+});
+
+test("check: a tournament more than three weeks away is skipped without a request", async () => {
+  const client = fixtureClient(); // tata starts 2026-01-17
+  expect((await checkTournament(tata, client, new Date("2025-12-26T12:00:00Z"))).outcome).toMatchObject({ status: "skipped", why: "more than 21 days away" });
+  expect(client.calls).toEqual([]);
+  expect((await checkTournament(tata, client, new Date("2025-12-27T12:00:00Z"))).outcome.status).toBe("updated");
+  // 23:30 UTC on the 26th is already the 27th in Amsterdam
+  expect((await checkTournament(tata, client, new Date("2025-12-26T23:30:00Z"))).outcome.status).toBe("updated");
+});
+
+test("check: the nearest tournament goes first, whatever its file name", async () => {
+  const dataDir = await mkdtemp(join(tmpdir(), "calendar-feeds-check-"));
+  const later = { ...tata, id: "a-later", startDate: "2026-01-18" };
+  const sooner = { ...tata, id: "z-sooner", startDate: "2026-01-17" };
+  for (const t of [later, sooner]) await Bun.write(join(dataDir, "chess", "tournaments", `${t.id}.json`), JSON.stringify(t));
+  const outcomes = await checkChess({ dataDir, client: fixtureClient(), now: new Date("2026-01-10T12:00:00Z") });
+  expect(outcomes.map((o) => o.id)).toEqual(["z-sooner", "a-later"]);
+});
+
+/** A client over canned HTTP statuses (the last one repeats); `sleeps` records every wait. */
+function cannedClient(...statuses: number[]) {
+  const sleeps: number[] = [];
+  let requests = 0;
+  const client = lichessClient({
+    pauseMs: 1000,
+    sleep: async (ms) => void sleeps.push(ms),
+    fetch: async () => {
+      const status = statuses[Math.min(requests++, statuses.length - 1)];
+      return Response.json(status === 200 ? { tour: { id: "x", name: "X" }, rounds: [] } : {}, { status });
+    },
+  });
+  return { client, sleeps, requests: () => requests };
+}
+
+test("client: HTTP 429 waits a full minute and tries again", async () => {
+  const c = cannedClient(429, 429, 200);
+  expect((await c.client.broadcast("x")).tour.id).toBe("x");
+  expect(c.sleeps).toEqual([1000, 60_000, 60_000]);
+});
+
+test("client: gives up on a request after two retries, and on waiting after six in a run", async () => {
+  const c = cannedClient(429);
+  for (const requests of [3, 6, 9, 10, 11]) {
+    await expect(c.client.broadcast("x")).rejects.toThrow("Lichess /api/broadcast/x: HTTP 429");
+    expect(c.requests()).toBe(requests);
+  }
+  expect(c.sleeps.filter((ms) => ms === 60_000).length).toBe(6);
+});
+
+test("client: another error is not retried", async () => {
+  const c = cannedClient(503);
+  await expect(c.client.broadcast("x")).rejects.toThrow("HTTP 503");
+  expect(c.requests()).toBe(1);
 });
 
 test("check: writes the days file, then leaves it alone when nothing changed; a failure keeps the last good file", async () => {

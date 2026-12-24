@@ -4,9 +4,13 @@
  *
  *   bun run check-chess
  *
- * Exits 1 when any tournament has a problem (a started tournament with no times, broadcasts that
- * disagree, Lichess unreachable); the days of every other tournament are still written, and a failed
- * tournament keeps its last good days file. The workflow then deploys and shows "Last check failed".
+ * Tournaments are checked nearest first, from 21 days before the start to three days after the end.
+ * When Lichess answers "too many requests" (HTTP 429), the check waits a minute and tries again.
+ *
+ * Exits 1 when any tournament has a problem (no times for a tournament that has started or has stored
+ * days, broadcasts that disagree, Lichess unreachable); the days of every other tournament are still
+ * written, and a failed tournament keeps its last good days file. The workflow then deploys and shows
+ * "Last check failed".
  */
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
@@ -19,16 +23,35 @@ export interface LichessClient {
   broadcast(id: string): Promise<LichessBroadcast>;
 }
 
+/** Lichess asks for a full minute's wait after an HTTP 429 (too many requests). */
+const RATE_LIMIT_WAIT_MS = 60_000;
+const RETRIES_PER_REQUEST = 2;
+/** Six minutes of waiting at most, inside the workflow step's ten */
+const RETRIES_PER_RUN = 6;
+
+export interface LichessClientOptions {
+  pauseMs?: number;
+  fetch?: (url: string, init: RequestInit) => Promise<Response>;
+  sleep?: (ms: number) => Promise<void>;
+}
+
 /** Lichess asks for one request at a time; the pause keeps it gentle. */
-export function lichessClient(pauseMs = 1000): LichessClient {
+export function lichessClient(opts: LichessClientOptions = {}): LichessClient {
+  const { pauseMs = 1000, fetch: request = fetch, sleep = Bun.sleep } = opts;
+  let retriesLeft = RETRIES_PER_RUN;
   const get = async (path: string) => {
-    await Bun.sleep(pauseMs);
-    const res = await fetch(`https://lichess.org${path}`, {
-      headers: { Accept: "application/json", "User-Agent": "calendar-feeds (github.com/jasoncarr95/calendar-feeds)" },
-      signal: AbortSignal.timeout(30_000),
-    });
-    if (!res.ok) throw new Error(`Lichess ${path}: HTTP ${res.status}`);
-    return res.json() as Promise<any>;
+    await sleep(pauseMs);
+    for (let retry = 0; ; retry++) {
+      const res = await request(`https://lichess.org${path}`, {
+        headers: { Accept: "application/json", "User-Agent": "calendar-feeds (github.com/jasoncarr95/calendar-feeds)" },
+        signal: AbortSignal.timeout(30_000),
+      });
+      if (res.ok) return res.json() as Promise<any>;
+      if (res.status !== 429 || retry === RETRIES_PER_REQUEST || retriesLeft === 0) throw new Error(`Lichess ${path}: HTTP ${res.status}`);
+      retriesLeft--;
+      console.log(`Lichess ${path}: HTTP 429, trying again in ${RATE_LIMIT_WAIT_MS / 1000} s`);
+      await sleep(RATE_LIMIT_WAIT_MS);
+    }
   };
   return {
     async search(q) {
@@ -51,6 +74,9 @@ const today = (now: Date, tz: string) => now.toLocaleDateString("en-CA", { timeZ
 const plusDays = (date: string, n: number) =>
   new Date(Date.parse(`${date}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 
+/** A tournament further off than this is not looked up yet, which saves requests for the near ones. */
+const CHECK_DAYS_AHEAD = 21;
+
 export type Outcome =
   | { id: string; status: "skipped"; why: string }
   | { id: string; status: "waiting" | "updated" | "unchanged"; days: number }
@@ -67,17 +93,23 @@ export async function checkTournament(
   if (!t.lichess) return { outcome: { id, status: "skipped", why: "no lichess search" } };
   const day = today(now, t.timezone);
   if (day > plusDays(t.endDate, 3)) return { outcome: { id, status: "skipped", why: "ended" } };
+  if (day < plusDays(t.startDate, -CHECK_DAYS_AHEAD)) return { outcome: { id, status: "skipped", why: `more than ${CHECK_DAYS_AHEAD} days away` } };
   const started = day >= t.startDate;
+  const storedDays = stored?.days.length ?? 0;
   try {
-    const matched = matchBroadcasts(t, await client.search(t.lichess.search));
+    const found = await client.search(t.lichess.search);
+    const matched = matchBroadcasts(t, found);
     const broadcasts: LichessBroadcast[] = [];
     for (const tour of matched) broadcasts.push(await client.broadcast(tour.id));
     const fresh = playingDays(t, broadcasts);
     if (fresh.length === 0) {
-      if (started)
-        return {
-          outcome: { id, status: "failed", problem: matched.length ? "started, but no round on Lichess has a firm start" : `started, but no Lichess broadcast matches "${t.lichess.search}"` },
-        };
+      if (started || storedDays > 0) {
+        const known = storedDays > 0 ? `${storedDays} days are stored` : "started";
+        const missing = matched.length
+          ? "no round on Lichess has a firm start"
+          : `no Lichess broadcast matches "${t.lichess.search}" (${found.length} search results)`;
+        return { outcome: { id, status: "failed", problem: `${known}, but ${missing}` } };
+      }
       return { outcome: { id, status: "waiting", days: 0 } };
     }
     const next = numberDays(t, fresh, stored);
@@ -93,7 +125,9 @@ export async function checkChess(opts: { dataDir?: string; client?: LichessClien
   const client = opts.client ?? lichessClient();
   const now = opts.now ?? new Date();
   const outcomes: Outcome[] = [];
-  for (const t of await loadTournaments(dataDir)) {
+  // Nearest first: if Lichess starts refusing requests, the tournament that needs its times soonest has had its turn.
+  const tournaments = (await loadTournaments(dataDir)).sort((a, b) => a.startDate.localeCompare(b.startDate));
+  for (const t of tournaments) {
     const { outcome, write } = await checkTournament(t, client, now, await loadDays(dataDir, t.id));
     if (write) {
       await mkdir(join(dataDir, DAYS_DIR), { recursive: true });
