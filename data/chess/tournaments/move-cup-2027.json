@@ -1,0 +1,14 @@
+{
+  "id": "move-cup-2027",
+  "name": "MOVE Cup 2027",
+  "kind": "approved",
+  "startDate": "2027-01-19",
+  "endDate": "2027-01-20",
+  "timezone": "Europe/Madrid",
+  "city": "Barcelona, Spain",
+  "url": "https://movecup.com/",
+  "sources": [
+    "https://www.chess.com/news/view/carlsen-move-cup-barcelona-2027"
+  ],
+  "notes": "A new eight-player in-person rapid tournament, round robin then knockout."
+}
