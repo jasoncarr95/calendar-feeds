@@ -1,0 +1,19 @@
+{
+  "id": "speed-chess-championship-finals-2027",
+  "name": "Speed Chess Championship Finals 2027",
+  "kind": "approved",
+  "startDate": "2027-02-05",
+  "endDate": "2027-02-07",
+  "timezone": "Europe/London",
+  "city": "London, England",
+  "venue": "180 Studios",
+  "url": "https://www.chess.com/events/2026-speed-chess-championship",
+  "sources": [
+    "https://www.chess.com/news/view/announcing-speed-chess-championship-2026",
+    "https://www.chess.com/news/view/2026-speed-chess-championship-qf-nakamura-nihal-firouzja-sindarov"
+  ],
+  "lichess": {
+    "search": "Speed Chess Championship 2026"
+  },
+  "notes": "The live finals of Chess.com's 2026 Speed Chess Championship."
+}
