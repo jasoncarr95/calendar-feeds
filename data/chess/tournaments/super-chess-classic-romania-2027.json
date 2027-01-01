@@ -1,0 +1,18 @@
+{
+  "id": "super-chess-classic-romania-2027",
+  "name": "GCT Super Chess Classic Romania 2027",
+  "kind": "approved",
+  "startDate": "2027-04-16",
+  "endDate": "2027-04-28",
+  "timezone": "Europe/Bucharest",
+  "city": "Bucharest, Romania",
+  "url": "https://grandchesstour.org/",
+  "sources": [
+    "https://grandchesstour.org/news/grandmaster-praggnanandhaa-rameshbabu-crowned-winner-of-2026-gct-finals-and-overall-gct-champion/",
+    "https://saintlouischessclub.org/news-insights-press/saint-louis-chess-club-announces-highly-anticipated-2027-invitational-tournament-schedule/"
+  ],
+  "lichess": {
+    "search": "Super Chess Classic Romania 2027"
+  },
+  "notes": "The classical leg of the 2027 Grand Chess Tour."
+}
