@@ -1,0 +1,18 @@
+{
+  "id": "super-rapid-blitz-poland-2027",
+  "name": "GCT Super Rapid & Blitz Poland 2027",
+  "kind": "approved",
+  "startDate": "2027-05-03",
+  "endDate": "2027-05-10",
+  "timezone": "Europe/Warsaw",
+  "city": "Warsaw, Poland",
+  "url": "https://grandchesstour.org/tours/2027/tournaments/2027-super-rapid-blitz-poland/",
+  "sources": [
+    "https://grandchesstour.org/tours/2027/tournaments/2027-super-rapid-blitz-poland/",
+    "https://saintlouischessclub.org/news-insights-press/saint-louis-chess-club-announces-highly-anticipated-2027-invitational-tournament-schedule/"
+  ],
+  "lichess": {
+    "search": "Super Rapid & Blitz Poland 2027"
+  },
+  "notes": "A rapid and blitz leg of the 2027 Grand Chess Tour."
+}
